@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osciloscópio Digital Didático - Circuitos RLC</title>
+    <style>
+        :root {
+            --bg-color: #1a1d20;
+            --panel-color: #2b3035;
+            --screen-color: #050f08;
+            --grid-color: #0f3019;
+            --ch1-color: #ffff00;
+            --ch2-color: #00ffff;
+            --text-color: #e3e6e8;
+            --accent-color: #4caf50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+            font-size: 24px;
+            color: #fff;
+        }
+
+        p.subtitle {
+            margin-bottom: 20px;
+            color: #8a949b;
+            font-size: 14px;
+        }
+
+        .oscilloscope-container {
+            background-color: var(--panel-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+            border: 1px solid #3d4349;
+        }
+
+        .main-section {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        @media (max-width: 850px) {
+            .main-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tela do Osciloscópio */
+        .screen-wrapper {
+            position: relative;
+            background-color: var(--screen-color);
+            border: 4px solid #3d4349;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 400px;
+        }
+
+        /* Informações de Display na Tela */
+        .screen-info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            pointer-events: none;
+            line-height: 1.4;
+        }
+        .info-ch1 { color: var(--ch1-color); }
+        .info-ch2 { color: var(--ch2-color); }
+        
+        .screen-bottom-info {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-family: monospace;
+            font-size: 12px;
+            color: #8a949b;
+            pointer-events: none;
+        }
+
+        /* Painel de Controle */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #212529;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #343a40;
+        }
+
+        .panel-section {
+            border-bottom: 1px solid #343a40;
+            padding-bottom: 12px;
+        }
+        .panel-section:last-child {
+            border-bottom: none;
+        }
+
+        .panel-title {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            color: #a8b2ba;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .panel-title::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .control-group label {
+            font-size: 12px;
+            color: #ced4da;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .control-group label span {
+            font-family: monospace;
+            color: #adb5bd;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            background: #2b3035;
+            border: 1px solid #495057;
+            color: #fff;
+            padding: 5px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 6px;
+            background: #495057;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+        }
+
+        /* Aba de Medições Didáticas */
+        .measurements-board {
+            background-color: #212529;
+            border-radius: 6px;
+            padding: 15px;
+            border: 1px solid #343a40;
+        }
+
+        .measure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .measure-card {
+            background: var(--panel-color);
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .measure-card.ch1 { border-left-color: var(--ch1-color); }
+        .measure-card.ch2 { border-left-color: var(--ch2-color); }
+
+        .measure-card h4 {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #8a949b;
+            margin-bottom: 5px;
+        }
+
+        .measure-card p {
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Explicação Pedagógica */
+        .didactic-info {
+            background-color: #1e3a2f;
+            border: 1px solid #2d6a4f;
+            color: #d8f3dc;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Osciloscópio Digital Didático</h1>
+    <p class="subtitle">Simulação de Comportamento de Circuitos CA (R, L, C)</p>
+
+    <div class="oscilloscope-container">
+        <div class="main-section">
+            
+            <div class="screen-wrapper">
+                <div class="screen-info">
+                    <div class="info-ch1">● CH1 (Fonte): <span id="scr-v1">5.00</span>V/Div</div>
+                    <div class="info-ch2">● CH2 (Carga): <span id="scr-v2">5.00</span>V/Div</div>
+                </div>
+                <div class="screen-bottom-info">
+                    <div>MÉTODO: AUTO</div>
+                    <div>TIMEBASE: <span id="scr-tb">2.00</span>ms/Div</div>
+                    <div>FREQ: <span id="scr-freq">60</span>Hz</div>
+                </div>
+                <canvas id="scopeCanvas"></canvas>
+            </div>
+
+            <div class="control-panel">
+                
+                <div class="panel-section">
+                    <div class="panel-title">1. Seleção do Circuito</div>
+                    <div class="control-group">
+                        <label for="circuitSelect">Configuração de Carga</label>
+                        <select id="circuitSelect">
+                            <option value="R">Circuito Puro Resistivo (R)</option>
+                            <option value="L">Circuito Puro Indutivo (L)</option>
+                            <option value="C">Circuito Puro Capacitivo (C)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">2. Base de Tempo (Horizontal)</div>
+                    <div class="control-group">
+                        <label for="timeBaseRange">Time/Div: <span id="tb-val">2.0 ms</span></label>
+                        <input type="range" id="timeBaseRange" min="0.5" max="10" step="0.5" value="2">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">3. Escala Vertical (Ganho)</div>
+                    <div class="control-group">
+                        <label for="ch1VoltsRange">CH1 Volts/Div: <span id="v1-val">2.0 V</span></label>
+                        <input type="range" id="ch1VoltsRange" min="1" max="10" step="1" value="2">
+                    </div>
+                    <div class="control-group">
+                        <label for="ch2VoltsRange">CH2 Volts/Div: <span id="v2-val">2.0 V</span></label>
+                        <input type="range" id="ch2VoltsRange" min="1" max="10" step="1" value="2">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">4. Gerador de Funções</div>
+                    <div class="control-group">
+                        <label for="freqRange">Frequência: <span id="freq-val">60 Hz</span></label>
+                        <input type="range" id="freqRange" min="30" max="200" step="10" value="60">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="measurements-board">
+            <div class="panel-title" style="margin-bottom: 15px;">Painel de Medições Automáticas (Display)</div>
+            <div class="measure-grid">
+                <div class="measure-card ch1">
+                    <h4>Vp (CH1 - Fonte)</h4>
+                    <p id="m-v1-pico">7.07 V</p>
+                </div>
+                <div class="measure-card ch2">
+                    <h4>Vp (CH2 - Carga)</h4>
+                    <p id="m-v2-pico">7.07 V</p>
+                </div>
+                <div class="measure-card">
+                    <h4>Defasagem Angular</h4>
+                    <p id="m-phase">0.0° (Em Fase)</p>
+                </div>
+                <div class="measure-card">
+                    <h4>Período (T)</h4>
+                    <p id="m-period">16.67 ms</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="didactic-info" id="didacticBox">
+            <strong>Análise Didática:</strong> No circuito puramente resistivo, a tensão sobre o resistor acompanha exatamente o comportamento da tensão da fonte. Não há deslocamento no tempo (defasagem zero), o que significa que o resistor consome apenas potência ativa.
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('scopeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Configuração de resolução estática do Canvas para manter proporção estável
+        canvas.width = 700;
+        canvas.height = 400;
+
+        // Elementos da Interface
+        const circuitSelect = document.getElementById('circuitSelect');
+        const timeBaseRange = document.getElementById('timeBaseRange');
+        const ch1VoltsRange = document.getElementById('ch1VoltsRange');
+        const ch2VoltsRange = document.getElementById('ch2VoltsRange');
+        const freqRange = document.getElementById('freqRange');
+
+        // Textos Dinâmicos
+        const tbVal = document.getElementById('tb-val');
+        const v1Val = document.getElementById('v1-val');
+        const v2Val = document.getElementById('v2-val');
+        const freqVal = document.getElementById('freq-val');
+        const scrV1 = document.getElementById('scr-v1');
+        const scrV2 = document.getElementById('scr-v2');
+        const scrTb = document.getElementById('scr-tb');
+        const scrFreq = document.getElementById('scr-freq');
+
+        // Cards de Medição
+        const mV1Pico = document.getElementById('m-v1-pico');
+        const mV2Pico = document.getElementById('m-v2-pico');
+        const mPhase = document.getElementById('m-phase');
+        const mPeriod = document.getElementById('m-period');
+        const didacticBox = document.getElementById('didacticBox');
+
+        // Constantes Físicas Simuladas
+        const V_RMS = 5.0; // Tensão eficaz fixa da fonte
+        const V_PIKO = V_RMS * Math.sqrt(2); // Vp aprox 7.07V
+
+        // Estado do Osciloscópio (Variáveis de Controle)
+        let config = {
+            circuit: 'R',
+            timeBase: 2.0,   // ms por Divisão
+            ch1Volts: 2.0,   // Volts por Divisão
+            ch2Volts: 2.0,   // Volts por Divisão
+            frequency: 60,   // Hz
+            phaseShift: 0    // Graus de defasagem de CH2 em relação a CH1
+        };
+
+        // Textos explicativos para cada modo
+        const didacticTexts = {
+            'R': '<strong>Análise Didática (Circuito R):</strong> A corrente e a tensão estão em perfeito sincronismo. Note que os picos positivos e negativos cruzam o eixo zero exatamente no mesmo instante. O ângulo de defasagem é de 0°.',
+            'L': '<strong>Análise Didática (Circuito L):</strong> O indutor opõe-se à variação de corrente através da força contraeletromotriz. Como resultado, a <strong>tensão fica adiantada em 90°</strong> em relação à corrente (onda azul deslocada para a esquerda).',
+            'C': '<strong>Análise Didática (Circuito C):</strong> O capacitor precisa armazenar cargas antes que a tensão em seus terminais se eleve. Portanto, a <strong>tensão fica atrasada em 90°</strong> em relação à corrente do circuito (onda azul deslocada para a direita).'
+        };
+
+        // Atualiza os labels e estados com base nos controles
+        function updateParameters() {
+            config.circuit = circuitSelect.value;
+            config.timeBase = parseFloat(timeBaseRange.value);
+            config.ch1Volts = parseFloat(ch1VoltsRange.value);
+            config.ch2Volts = parseFloat(ch2VoltsRange.value);
+            config.frequency = parseInt(freqRange.value);
+
+            // Ajusta a fase baseado no componente selecionado
+            if (config.circuit === 'R') config.phaseShift = 0;
+            if (config.circuit === 'L') config.phaseShift = -90; // Adiantado na prática física
+            if (config.circuit === 'C') config.phaseShift = 90;  // Atrasado na prática física
+
+            // Atualiza textos na interface
+            tbVal.innerText = `${config.timeBase.toFixed(1)} ms`;
+            v1Val.innerText = `${config.ch1Volts.toFixed(1)} V`;
+            v2Val.innerText = `${config.ch2Volts.toFixed(1)} V`;
+            freqVal.innerText = `${config.frequency} Hz`;
+
+            scrV1.innerText = config.ch1Volts.toFixed(1);
+            scrV2.innerText = config.ch2Volts.toFixed(1);
+            scrTb.innerText = config.timeBase.toFixed(1);
+            scrFreq.innerText = config.frequency;
+
+            // Painel de medições automáticas
+            const periodoMs = (1000 / config.frequency);
+            mPeriod.innerText = `${periodoMs.toFixed(2)} ms`;
+            mV1Pico.innerText = `${V_PIKO.toFixed(2)} V`;
+            mV2Pico.innerText = `${V_PIKO.toFixed(2)} V`; // Amplitudes normalizadas para fins didáticos
+            
+            if (config.circuit === 'R') mPhase.innerText = "0.0° (Em Fase)";
+            if (config.circuit === 'L') mPhase.innerText = "+90.0° (Adiantado)";
+            if (config.circuit === 'C') mPhase.innerText = "-90.0° (Atrasado)";
+
+            didacticBox.innerHTML = didacticTexts[config.circuit];
+        }
+
+        // Desenha a grade (Grid) do osciloscópio padrão 10x8 divisões
+        function drawGrid() {
+            ctx.strokeStyle = '#0f3019';
+            ctx.lineWidth = 1;
+
+            const numDivsX = 10;
+            const numDivsY = 8;
+            const dx = canvas.width / numDivsX;
+            const dy = canvas.height / numDivsY;
+
+            // Linhas Verticais
+            for (let i = 1; i < numDivsX; i++) {
+                ctx.beginPath();
+                if (i === numDivsX / 2) {
+                    ctx.strokeStyle = '#1b5e20'; // Eixo central mais escuro
+                    ctx.lineWidth = 2;
+                } else {
+                    ctx.strokeStyle = '#0f3019';
+                    ctx.lineWidth = 0.5;
+                }
+                ctx.moveTo(i * dx, 0);
+                ctx.lineTo(i * dx, canvas.height);
+                ctx.stroke();
+            }
+
+            // Linhas Horizontais
+            for (let j = 1; j < numDivsY; j++) {
+                ctx.beginPath();
+                if (j === numDivsY / 2) {
+                    ctx.strokeStyle = '#1b5e20';
+                    ctx.lineWidth = 2;
+                } else {
+                    ctx.strokeStyle = '#0f3019';
+                    ctx.lineWidth = 0.5;
+                }
+                ctx.moveTo(0, j * dy);
+                ctx.lineTo(canvas.width, j * dy);
+                ctx.stroke();
+            }
+        }
+
+        // Desenha as ondas na tela
+        let timeOffset = 0; // Cria o efeito de animação contínua da onda
+        function drawSignals() {
+            const centerY = canvas.height / 2;
+            
+            // Total de tempo visível na tela baseado no Time/Div (10 Divisões totais)
+            const totalTimeVisibleMs = config.timeBase * 10; 
+            const totalTimeVisibleSeconds = totalTimeVisibleMs / 1000;
+
+            // Escalas de conversão: Volts para Pixels
+            // Altura de uma divisão em pixels = canvas.height / 8
+            const pixelsPerDivY = canvas.height / 8;
+            const pxPerVoltCH1 = pixelsPerDivY / config.ch1Volts;
+            const pxPerVoltCH2 = pixelsPerDivY / config.ch2Volts;
+
+            // Desenhar CH1 (Amarelo)
+            ctx.beginPath();
+            ctx.strokeStyle = '#ffff00';
+            ctx.lineWidth = 2.5;
+            for (let x = 0; x < canvas.width; x++) {
+                // Mapeia o pixel X horizontal para o tempo correspondente em segundos
+                const t = (x / canvas.width) * totalTimeVisibleSeconds;
+                
+                // Equação da onda senoidal da fonte: V(t) = Vp * sin(2 * pi * f * t)
+                const angle = 2 * Math.PI * config.frequency * (t + timeOffset);
+                const voltageCH1 = V_PIKO * Math.sin(angle);
+                const y = centerY - (voltageCH1 * pxPerVoltCH1);
+
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Desenhar CH2 (Ciano)
+            ctx.beginPath();
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 2.5;
+            const phaseRad = (config.phaseShift * Math.PI) / 180; // Transforma graus em radianos
+
+            for (let x = 0; x < canvas.width; x++) {
+                const t = (x / canvas.width) * totalTimeVisibleSeconds;
+                
+                // Aplica o deslocamento de fase na equação
+                const angle = 2 * Math.PI * config.frequency * (t + timeOffset) + phaseRad;
+                const voltageCH2 = V_PIKO * Math.sin(angle);
+                const y = centerY - (voltageCH2 * pxPerVoltCH2);
+
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        // Loop de Renderização Principal
+        function renderLoop() {
+            // Limpa a tela
+            ctx.fillStyle = '#050f08';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawGrid();
+            drawSignals();
+
+            // Incremento suave do tempo para animação da onda correndo
+            timeOffset += 0.0001; 
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        // Listeners dos Controles
+        [circuitSelect, timeBaseRange, ch1VoltsRange, ch2VoltsRange, freqRange].forEach(control => {
+            control.addEventListener('input', updateParameters);
+        });
+
+        // Inicialização do sistema
+        updateParameters();
+        renderLoop();
+    </script>
+</body>
+</html>
