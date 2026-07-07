@@ -3,24 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Osciloscópio Digital Didático - Circuitos RLC</title>
+    <title>Simulador RLC Interativo - SENAI HUB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
     <style>
         :root {
-            --bg-color: #1a1d20;
-            --panel-color: #2b3035;
-            --screen-color: #050f08;
-            --grid-color: #0f3019;
+            --senai-blue: #004a8e;
+            --senai-orange: #f26522;
+            --bg-color: #0f111a;
+            --panel-color: #1a1d29;
+            --card-color: #222638;
+            --screen-color: #040d06;
             --ch1-color: #ffff00;
             --ch2-color: #00ffff;
-            --text-color: #e3e6e8;
-            --accent-color: #4caf50;
+            --text-color: #e2e8f0;
+            --text-muted: #94a3b8;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', sans-serif;
         }
 
         body {
@@ -33,150 +40,182 @@
             min-height: 100vh;
         }
 
-        h1 {
-            margin-bottom: 5px;
-            font-size: 24px;
-            color: #fff;
-        }
-
-        p.subtitle {
-            margin-bottom: 20px;
-            color: #8a949b;
-            font-size: 14px;
-        }
-
-        .oscilloscope-container {
+        /* TOPO / HEADER DA MARCA */
+        header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
             background-color: var(--panel-color);
             border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--senai-orange);
+        }
+
+        .logo-senai {
             display: flex;
-            flex-direction: column;
-            gap: 20px;
-            max-width: 1000px;
-            width: 100%;
-            border: 1px solid #3d4349;
+            align-items: center;
+            gap: 12px;
         }
 
-        .main-section {
+        .logo-text-main {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .logo-text-main span {
+            color: var(--senai-orange);
+        }
+
+        .logo-sub {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+        }
+
+        /* LAYOUT PRINCIPAL */
+        .dashboard {
             display: grid;
-            grid-template-columns: 1fr 300px;
+            grid-template-columns: 1fr 380px;
             gap: 20px;
+            width: 100%;
+            max-width: 1200px;
         }
 
-        @media (max-width: 850px) {
-            .main-section {
+        @media (max-width: 1024px) {
+            .dashboard {
                 grid-template-columns: 1fr;
             }
         }
 
-        /* TELA DO OSCILOSCÓPIO - ATUALIZADA COM BORDA AZUL BRILHANTE */
+        /* CONTAINER DA ESQUERDA: TELA DO OSCILOSCÓPIO */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Borda Azul Marcante e Brilhante no Osciloscópio */
         .screen-wrapper {
             position: relative;
             background-color: var(--screen-color);
-            border: 4px solid #00ffff; 
-            border-radius: 4px;
+            border: 5px solid var(--ch2-color); /* Borda Azul Ciano */
+            border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.35);
         }
 
         canvas {
             display: block;
             width: 100%;
-            height: 400px;
+            height: 420px;
         }
 
-        /* Informações de Display na Tela */
-        .screen-info {
+        /* Texto por cima da tela do escopo */
+        .screen-overlay-text {
             position: absolute;
-            top: 10px;
-            left: 10px;
             font-family: monospace;
-            font-size: 12px;
+            font-size: 13px;
             pointer-events: none;
-            line-height: 1.4;
-        }
-        .info-ch1 { color: var(--ch1-color); }
-        .info-ch2 { color: var(--ch2-color); }
-        
-        .screen-bottom-info {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-            right: 10px;
-            display: flex;
-            justify-content: space-between;
-            font-family: monospace;
-            font-size: 12px;
-            color: #8a949b;
-            pointer-events: none;
+            padding: 12px;
         }
 
-        /* Painel de Controle */
-        .control-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            background: #212529;
-            padding: 15px;
-            border-radius: 6px;
-            border: 1px solid #343a40;
+        .top-left { top: 0; left: 0; line-height: 1.5; }
+        .bottom-info { bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; color: var(--text-muted); }
+
+        /* QUADRO DE FÓRMULAS DINÂMICAS */
+        .formula-card {
+            background-color: var(--panel-color);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #2e344e;
         }
 
-        .panel-section {
-            border-bottom: 1px solid #343a40;
-            padding-bottom: 12px;
-        }
-        .panel-section:last-child {
-            border-bottom: none;
-        }
-
-        .panel-title {
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
-            color: #a8b2ba;
+        .formula-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #fff;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 8px;
         }
 
-        .panel-title::before {
-            content: '';
-            display: inline-block;
-            width: 6px;
-            height: 6px;
-            background-color: var(--accent-color);
-            border-radius: 50%;
+        .formula-display {
+            background-color: #11141e;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 26px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: bold;
+            color: var(--senai-orange);
+            border-left: 4px solid var(--senai-blue);
+            margin-bottom: 12px;
+        }
+
+        .formula-explanation {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* CONTAINER DA DIREITA: CONTROLES DO ALUNO */
+        .right-column {
+            background-color: var(--panel-color);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #2e344e;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            border-bottom: 1px solid #2e344e;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .control-group {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-bottom: 10px;
         }
 
-        .control-group label {
-            font-size: 12px;
-            color: #ced4da;
+        label {
+            font-size: 13px;
+            color: var(--text-color);
             display: flex;
             justify-content: space-between;
         }
 
-        .control-group label span {
+        label span {
             font-family: monospace;
-            color: #adb5bd;
+            color: var(--senai-orange);
+            font-weight: bold;
         }
 
         select, input[type="range"] {
             width: 100%;
-            background: #2b3035;
-            border: 1px solid #495057;
+            background: #11141e;
+            border: 1px solid #2e344e;
             color: #fff;
-            padding: 5px;
+            padding: 8px;
             border-radius: 4px;
             outline: none;
         }
@@ -184,321 +223,318 @@
         input[type="range"] {
             -webkit-appearance: none;
             height: 6px;
-            background: #495057;
+            margin: 10px 0;
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 14px;
-            height: 14px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
-            background: var(--accent-color);
+            background: var(--senai-orange);
             cursor: pointer;
+            box-shadow: 0 0 8px var(--senai-orange);
         }
 
-        /* Aba de Medições Didáticas */
-        .measurements-board {
-            background-color: #212529;
-            border-radius: 6px;
-            padding: 15px;
-            border: 1px solid #343a40;
-        }
-
+        /* DISPLAY DE MEDIÇÕES */
         .measure-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
-        .measure-card {
-            background: var(--panel-color);
-            padding: 10px;
+        .measure-item {
+            background: var(--card-color);
+            padding: 12px;
             border-radius: 4px;
-            border-left: 4px solid var(--accent-color);
+            border-top: 3px solid var(--senai-blue);
         }
 
-        .measure-card.ch1 { border-left-color: var(--ch1-color); }
-        .measure-card.ch2 { border-left-color: var(--ch2-color); }
+        .measure-item.ch1 { border-top-color: var(--ch1-color); }
+        .measure-item.ch2 { border-top-color: var(--ch2-color); }
 
-        .measure-card h4 {
+        .measure-item h4 {
             font-size: 11px;
+            color: var(--text-muted);
             text-transform: uppercase;
-            color: #8a949b;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
 
-        .measure-card p {
+        .measure-item p {
             font-family: monospace;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
         }
 
-        /* Explicação Pedagógica */
-        .didactic-info {
-            background-color: #1e3a2f;
-            border: 1px solid #2d6a4f;
-            color: #d8f3dc;
-            padding: 12px;
+        /* NOTA PEDAGÓGICA */
+        .pedagogic-box {
+            background-color: #11251d;
+            border: 1px solid #1f4d36;
+            padding: 15px;
             border-radius: 6px;
             font-size: 13px;
             line-height: 1.5;
+            color: #a7f3d0;
         }
     </style>
 </head>
 <body>
 
-    <h1>Osciloscópio Digital Didático</h1>
-    <p class="subtitle">Simulação de Comportamento de Circuitos CA (R, L, C)</p>
+    <header>
+        <div class="logo-senai">
+            <i class="fa-solid fa-microchip" style="font-size: 28px; color: var(--senai-orange);"></i>
+            <div>
+                <div class="logo-text-main">SENAI <span>HUB</span></div>
+                <div class="logo-sub">Laboratório de Eletrônica e Automação</div>
+            </div>
+        </div>
+        <div style="text-align: right;">
+            <span style="font-size: 13px; font-weight: bold; color: var(--senai-orange);">PRÁTICA RLC</span>
+            <div style="font-size: 11px; color: var(--text-muted);">Estudo Prático e Teórico de Fase</div>
+        </div>
+    </header>
 
-    <div class="oscilloscope-container">
-        <div class="main-section">
+    <div class="dashboard">
+        
+        <div class="left-column">
             
             <div class="screen-wrapper">
-                <div class="screen-info">
-                    <div class="info-ch1">● CH1 (Fonte): <span id="scr-v1">5.00</span>V/Div</div>
-                    <div class="info-ch2">● CH2 (Carga): <span id="scr-v2">5.00</span>V/Div</div>
+                <div class="screen-overlay-text top-left">
+                    <div style="color: var(--ch1-color)">● CH1 (Fonte V<sub>in</sub>): <span id="scr-v1">2.0</span> V/div</div>
+                    <div style="color: var(--ch2-color)">● CH2 (Sinal Carga): <span id="scr-v2">2.0</span> V/div</div>
                 </div>
-                <div class="screen-bottom-info">
-                    <div>MÉTODO: AUTO</div>
-                    <div>TIMEBASE: <span id="scr-tb">2.00</span>ms/Div</div>
-                    <div>FREQ: <span id="scr-freq">60</span>Hz</div>
+                <div class="screen-overlay-text bottom-info">
+                    <div>MODO: SIMULADO CA</div>
+                    <div>BASE DE TEMPO: <span id="scr-tb">2.0</span> ms/div</div>
+                    <div>SINAL: SENOIDAL</div>
                 </div>
                 <canvas id="scopeCanvas"></canvas>
             </div>
 
-            <div class="control-panel">
+            <div class="formula-card">
+                <div class="formula-title">
+                    <i class="fa-solid fa-calculator" style="color: var(--senai-orange)"></i> 
+                    Cálculo Matemático Teórico Aplicado
+                </div>
+                <div class="formula-display" id="formulaBox">
+                    X_L = 2 · π · f · L = 37.70 Ω
+                </div>
+                <div class="formula-explanation" id="formulaExplanation">
+                    Carregando explicação técnica...
+                </div>
+            </div>
+
+        </div>
+
+        <div class="right-column">
+            
+            <div class="control-group">
+                <div class="section-title"><i class="fa-solid fa-circuit-board"></i> 1. Tipo de Componente</div>
+                <select id="circuitSelect">
+                    <option value="R">Circuito Resistivo Puro (R)</option>
+                    <option value="L">Circuito Indutivo Puro (L)</option>
+                    <option value="C">Circuito Capacitivo Puro (C)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <div class="section-title"><i class="fa-solid fa-sliders"></i> 2. Gerador e Parâmetros</div>
                 
-                <div class="panel-section">
-                    <div class="panel-title">1. Seleção do Circuito</div>
-                    <div class="control-group">
-                        <label for="circuitSelect">Configuração de Carga</label>
-                        <select id="circuitSelect">
-                            <option value="R">Circuito Puro Resistivo (R)</option>
-                            <option value="L">Circuito Puro Indutivo (L)</option>
-                            <option value="C">Circuito Puro Capacitivo (C)</option>
-                        </select>
-                    </div>
-                </div>
+                <label for="freqRange">Frequência da Fonte: <span id="freq-val">60 Hz</span></label>
+                <input type="range" id="freqRange" min="30" max="200" step="10" value="60">
 
-                <div class="panel-section">
-                    <div class="panel-title">2. Base de Tempo (Horizontal)</div>
-                    <div class="control-group">
-                        <label for="timeBaseRange">Time/Div: <span id="tb-val">2.0 ms</span></label>
-                        <input type="range" id="timeBaseRange" min="0.5" max="10" step="0.5" value="2">
-                    </div>
-                </div>
-
-                <div class="panel-section">
-                    <div class="panel-title">3. Escala Vertical (Ganho)</div>
-                    <div class="control-group">
-                        <label for="ch1VoltsRange">CH1 Volts/Div: <span id="v1-val">2.0 V</span></label>
-                        <input type="range" id="ch1VoltsRange" min="1" max="10" step="1" value="2">
-                    </div>
-                    <div class="control-group">
-                        <label for="ch2VoltsRange">CH2 Volts/Div: <span id="v2-val">2.0 V</span></label>
-                        <input type="range" id="ch2VoltsRange" min="1" max="10" step="1" value="2">
-                    </div>
-                </div>
-
-                <div class="panel-section">
-                    <div class="panel-title">4. Gerador de Funções</div>
-                    <div class="control-group">
-                        <label for="freqRange">Frequência: <span id="freq-val">60 Hz</span></label>
-                        <input type="range" id="freqRange" min="30" max="200" step="10" value="60">
-                    </div>
-                </div>
-
+                <label id="paramLabel" for="paramRange">Resistência (R): <span id="param-val">100 Ω</span></label>
+                <input type="range" id="paramRange" min="10" max="200" step="10" value="100">
             </div>
-        </div>
 
-        <div class="measurements-board">
-            <div class="panel-title" style="margin-bottom: 15px;">Painel de Medições Automáticas (Display)</div>
-            <div class="measure-grid">
-                <div class="measure-card ch1">
-                    <h4>Vp (CH1 - Fonte)</h4>
-                    <p id="m-v1-pico">7.07 V</p>
-                </div>
-                <div class="measure-card ch2">
-                    <h4>Vp (CH2 - Carga)</h4>
-                    <p id="m-v2-pico">7.07 V</p>
-                </div>
-                <div class="measure-card">
-                    <h4>Defasagem Angular</h4>
-                    <p id="m-phase">0.0° (Em Fase)</p>
-                </div>
-                <div class="measure-card">
-                    <h4>Período (T)</h4>
-                    <p id="m-period">16.67 ms</p>
+            <div class="control-group">
+                <div class="section-title"><i class="fa-solid fa-eye"></i> 3. Ajuste do Osciloscópio</div>
+                
+                <label for="timeBaseRange">Time / Divisão: <span id="tb-val">2.0 ms</span></label>
+                <input type="range" id="timeBaseRange" min="0.5" max="5" step="0.5" value="2">
+            </div>
+
+            <div class="control-group">
+                <div class="section-title"><i class="fa-solid fa-square-poll-horizontal"></i> Medições do Display</div>
+                <div class="measure-grid">
+                    <div class="measure-item ch1">
+                        <h4>Vp (CH1)</h4>
+                        <p>7.07 V</p>
+                    </div>
+                    <div class="measure-item ch2">
+                        <h4>Vp (CH2)</h4>
+                        <p>7.07 V</p>
+                    </div>
+                    <div class="measure-item">
+                        <h4>Defasagem (θ)</h4>
+                        <p id="m-phase">0.0°</p>
+                    </div>
+                    <div class="measure-item">
+                        <h4>Período (T)</h4>
+                        <p id="m-period">16.67 ms</p>
+                    </div>
                 </div>
             </div>
+
+            <div class="pedagogic-box" id="pedagogicBox">
+                Nota do Professor...
+            </div>
+
         </div>
 
-        <div class="didactic-info" id="didacticBox">
-            <strong>Análise Didática:</strong> No circuito puramente resistivo, a tensão sobre o resistor acompanha exatamente o comportamento da tensão da fonte. Não há deslocamento no tempo (defasagem zero), o que significa que o resistor consome apenas potência ativa.
-        </div>
     </div>
 
     <script>
         const canvas = document.getElementById('scopeCanvas');
         const ctx = canvas.getContext('2d');
+        
+        // Fixar resolução interna
+        canvas.width = 720;
+        canvas.height = 420;
 
-        // Resolução estável interna
-        canvas.width = 700;
-        canvas.height = 400;
-
-        // Mapeamento dos Controladores
+        // Elementos manipuláveis do DOM
         const circuitSelect = document.getElementById('circuitSelect');
-        const timeBaseRange = document.getElementById('timeBaseRange');
-        const ch1VoltsRange = document.getElementById('ch1VoltsRange');
-        const ch2VoltsRange = document.getElementById('ch2VoltsRange');
         const freqRange = document.getElementById('freqRange');
+        const paramRange = document.getElementById('paramRange');
+        const timeBaseRange = document.getElementById('timeBaseRange');
 
-        // Mapeamento das Strings Dinâmicas
-        const tbVal = document.getElementById('tb-val');
-        const v1Val = document.getElementById('v1-val');
-        const v2Val = document.getElementById('v2-val');
         const freqVal = document.getElementById('freq-val');
-        const scrV1 = document.getElementById('scr-v1');
-        const scrV2 = document.getElementById('scr-v2');
+        const paramVal = document.getElementById('param-val');
+        const paramLabel = document.getElementById('paramLabel');
+        const tbVal = document.getElementById('tb-val');
+        
         const scrTb = document.getElementById('scr-tb');
-        const scrFreq = document.getElementById('scr-freq');
-
-        // Painel de Exibições de Valores Físicos
-        const mV1Pico = document.getElementById('m-v1-pico');
-        const mV2Pico = document.getElementById('m-v2-pico');
         const mPhase = document.getElementById('m-phase');
         const mPeriod = document.getElementById('m-period');
-        const didacticBox = document.getElementById('didacticBox');
+        
+        const formulaBox = document.getElementById('formulaBox');
+        const formulaExplanation = document.getElementById('formulaExplanation');
+        const pedagogicBox = document.getElementById('pedagogicBox');
 
-        // Valores de Base da Simulação Elétrica
-        const V_RMS = 5.0; 
-        const V_PIKO = V_RMS * Math.sqrt(2); // ~7.07V
+        // Constantes Globais de Tensão
+        const V_RMS = 5.0;
+        const V_PICO = V_RMS * Math.sqrt(2); // ~7.07V
 
-        let config = {
+        // Configuração Inicial de Estado
+        let state = {
             circuit: 'R',
-            timeBase: 2.0,   
-            ch1Volts: 2.0,   
-            ch2Volts: 2.0,   
-            frequency: 60,   
-            phaseShift: 0    
+            frequency: 60,
+            paramValue: 100, // Pode ser Ohms, mH ou uF dependendo do modo
+            timeBase: 2.0,
+            phaseShift: 0
         };
 
-        const didacticTexts = {
-            'R': '<strong>Análise Didática (Circuito R):</strong> A corrente e a tensão estão em perfeito sincronismo. Note que os picos positivos e negativos cruzam o eixo zero exatamente no mesmo instante. O ângulo de defasagem é de 0°.',
-            'L': '<strong>Análise Didática (Circuito L):</strong> O indutor opõe-se à variação de corrente através da força contraeletromotriz. Como resultado, a <strong>tensão fica adiantada em 90°</strong> em relação à corrente (onda azul deslocada para a esquerda).',
-            'C': '<strong>Análise Didática (Circuito C):</strong> O capacitor precisa armazenar cargas antes que a tensão em seus terminais se eleve. Portanto, a <strong>tensão fica atrasada em 90°</strong> em relação à corrente do circuito (onda azul deslocada para a direita).'
-        };
+        // Atualização da Lógica Teórica e das Fórmulas Exibidas
+        function updateSimulation() {
+            state.circuit = circuitSelect.value;
+            state.frequency = parseInt(freqRange.value);
+            state.paramValue = parseFloat(paramRange.value);
+            state.timeBase = parseFloat(timeBaseRange.value);
 
-        function updateParameters() {
-            config.circuit = circuitSelect.value;
-            config.timeBase = parseFloat(timeBaseRange.value);
-            config.ch1Volts = parseFloat(ch1VoltsRange.value);
-            config.ch2Volts = parseFloat(ch2VoltsRange.value);
-            config.frequency = parseInt(freqRange.value);
-
-            // Regras de Sincronismo Elétrico (Defasagem)
-            if (config.circuit === 'R') config.phaseShift = 0;
-            if (config.circuit === 'L') config.phaseShift = -90; 
-            if (config.circuit === 'C') config.phaseShift = 90;  
-
-            // Atualização de Valores na Interface Gráfica
-            tbVal.innerText = `${config.timeBase.toFixed(1)} ms`;
-            v1Val.innerText = `${config.ch1Volts.toFixed(1)} V`;
-            v2Val.innerText = `${config.ch2Volts.toFixed(1)} V`;
-            freqVal.innerText = `${config.frequency} Hz`;
-
-            scrV1.innerText = config.ch1Volts.toFixed(1);
-            scrV2.innerText = config.ch2Volts.toFixed(1);
-            scrTb.innerText = config.timeBase.toFixed(1);
-            scrFreq.innerText = config.frequency;
-
-            const periodoMs = (1000 / config.frequency);
-            mPeriod.innerText = `${periodoMs.toFixed(2)} ms`;
-            mV1Pico.innerText = `${V_PIKO.toFixed(2)} V`;
-            mV2Pico.innerText = `${V_PIKO.toFixed(2)} V`; 
+            // Atualização dos textos básicos do painel
+            freqVal.innerText = `${state.frequency} Hz`;
+            tbVal.innerText = `${state.timeBase.toFixed(1)} ms`;
+            scrTb.innerText = state.timeBase.toFixed(1);
             
-            if (config.circuit === 'R') mPhase.innerText = "0.0° (Em Fase)";
-            if (config.circuit === 'L') mPhase.innerText = "+90.0° (Adiantado)";
-            if (config.circuit === 'C') mPhase.innerText = "-90.0° (Atrasado)";
+            const T_ms = 1000 / state.frequency;
+            mPeriod.innerText = `${T_ms.toFixed(2)} ms`;
 
-            didacticBox.innerHTML = didacticTexts[config.circuit];
+            // Mudança dinâmica dependendo do Componente selecionado
+            if (state.circuit === 'R') {
+                state.phaseShift = 0;
+                paramLabel.innerHTML = `Resistência (R): <span id="param-val">${state.paramValue} Ω</span>`;
+                mPhase.innerText = "0.0° (Em Fase)";
+                
+                // Mostrar Fórmula da Lei de Ohm
+                formulaBox.innerHTML = `V = R · I`;
+                formulaExplanation.innerHTML = `No circuito puramente resistivo, a oposição à corrente é a própria resistência estática <strong>R (${state.paramValue} Ω)</strong>. A amplitude da corrente varia de forma linear com a tensão, sem gerar qualquer atraso angular temporário.`;
+                pedagogicBox.innerHTML = `<strong>Análise do Professor:</strong> Repare que as duas ondas passam pelo ponto zero e alcançam os valores máximos no exato mesmo momento.`;
+            } 
+            else if (state.circuit === 'L') {
+                state.phaseShift = -90; // Tensão adiantada
+                paramLabel.innerHTML = `Indutância (L): <span id="param-val">${state.paramValue} mH</span>`;
+                mPhase.innerText = "+90.0° (Adiantado)";
+                
+                // Cálculo de Reatância Indutiva
+                const L_henry = state.paramValue / 1000;
+                const XL = 2 * Math.PI * state.frequency * L_henry;
+                
+                formulaBox.innerHTML = `X_L = 2 · π · f · L = ${XL.toFixed(2)} Ω`;
+                formulaExplanation.innerHTML = `A Reatância Indutiva <strong>(X_L)</strong> quantifica a oposição criada pelo campo magnético do indutor. Perceba na fórmula que quanto **maior** for a frequência <strong>(${state.frequency} Hz)</strong>, maior será a oposição em Ohms.`;
+                pedagogicBox.innerHTML = `<strong>Análise do Professor:</strong> O indutor impede variações abruptas de corrente, empurrando a onda de tensão para frente. A onda amarela da fonte lidera o sinal elétrico por 90°.`;
+            } 
+            else if (state.circuit === 'C') {
+                state.phaseShift = 90; // Tensão atrasada
+                paramLabel.innerHTML = `Capacitância (C): <span id="param-val">${state.paramValue} µF</span>`;
+                mPhase.innerText = "-90.0° (Atrasado)";
+                
+                // Cálculo de Reatância Capacitiva
+                const C_farad = state.paramValue / 1000000;
+                const XC = 1 / (2 * Math.PI * state.frequency * C_farad);
+                
+                formulaBox.innerHTML = `X_C = 1 / (2 · π · f · C) = ${XC.toFixed(2)} Ω`;
+                formulaExplanation.innerHTML = `A Reatância Capacitiva <strong>(X_C)</strong> representa a oposição ao fluxo de cargas nas placas do capacitor. Na equação, nota-se que o comportamento é inverso: se aumentarmos a frequência elétria, a oposição em Ohms **diminui**.`;
+                pedagogicBox.innerHTML = `<strong>Análise do Professor:</strong> O capacitor precisa receber corrente para carregar as placas antes que a tensão suba. Por isso, a resposta de tensão fica 90° atrasada (deslocada à direita).`;
+            }
         }
 
-        // Renderização da Retícula (Grid 10x8)
+        // Desenhar Malha Gráfica (Retícula industrial de eixos)
         function drawGrid() {
-            ctx.strokeStyle = '#0f3019';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#0a2412';
+            ctx.lineWidth = 0.5;
+            
+            const divX = 10;
+            const divY = 8;
+            const dx = canvas.width / divX;
+            const dy = canvas.height / divY;
 
-            const numDivsX = 10;
-            const numDivsY = 8;
-            const dx = canvas.width / numDivsX;
-            const dy = canvas.height / numDivsY;
-
-            for (let i = 1; i < numDivsX; i++) {
+            for (let i = 1; i < divX; i++) {
                 ctx.beginPath();
-                if (i === numDivsX / 2) {
-                    ctx.strokeStyle = '#1b5e20'; 
-                    ctx.lineWidth = 2;
-                } else {
-                    ctx.strokeStyle = '#0f3019';
-                    ctx.lineWidth = 0.5;
-                }
-                ctx.moveTo(i * dx, 0);
-                ctx.lineTo(i * dx, canvas.height);
-                ctx.stroke();
+                if (i === divX / 2) { ctx.strokeStyle = '#144d24'; ctx.lineWidth = 1.5; } 
+                else { ctx.strokeStyle = '#0a2412'; ctx.lineWidth = 0.5; }
+                ctx.moveTo(i * dx, 0); ctx.lineTo(i * dx, canvas.height); ctx.stroke();
             }
-
-            for (let j = 1; j < numDivsY; j++) {
+            for (let j = 1; j < divY; j++) {
                 ctx.beginPath();
-                if (j === numDivsY / 2) {
-                    ctx.strokeStyle = '#1b5e20';
-                    ctx.lineWidth = 2;
-                } else {
-                    ctx.strokeStyle = '#0f3019';
-                    ctx.lineWidth = 0.5;
-                }
-                ctx.moveTo(0, j * dy);
-                ctx.lineTo(canvas.width, j * dy);
-                ctx.stroke();
+                if (j === divY / 2) { ctx.strokeStyle = '#144d24'; ctx.lineWidth = 1.5; } 
+                else { ctx.strokeStyle = '#0a2412'; ctx.lineWidth = 0.5; }
+                ctx.moveTo(0, j * dy); ctx.lineTo(canvas.width, j * dy); ctx.stroke();
             }
         }
 
-        let timeOffset = 0; 
+        // Motor Gráfico - Renderização das Ondas Senoidais
+        let timeOffset = 0;
         function drawSignals() {
             const centerY = canvas.height / 2;
-            const totalTimeVisibleMs = config.timeBase * 10; 
-            const totalTimeVisibleSeconds = totalTimeVisibleMs / 1000;
-
+            const totalTimeVisibleSeconds = (state.timeBase * 10) / 1000;
+            
             const pixelsPerDivY = canvas.height / 8;
-            const pxPerVoltCH1 = pixelsPerDivY / config.ch1Volts;
-            const pxPerVoltCH2 = pixelsPerDivY / config.ch2Volts;
+            const pxPerVolt = pixelsPerDivY / 2.0; // Fator fixo baseado em 2V/Div para simplificação visual
 
-            // CH1 - Amarelo (Fonte de Tensão)
+            // Canal 1 - Onda Amarela (Fonte Principal)
             ctx.beginPath();
             ctx.strokeStyle = '#ffff00';
             ctx.lineWidth = 2.5;
             for (let x = 0; x < canvas.width; x++) {
                 const t = (x / canvas.width) * totalTimeVisibleSeconds;
-                const angle = 2 * Math.PI * config.frequency * (t + timeOffset);
-                const voltageCH1 = V_PIKO * Math.sin(angle);
-                const y = centerY - (voltageCH1 * pxPerVoltCH1);
+                const angle = 2 * Math.PI * state.frequency * (t + timeOffset);
+                const y = centerY - (V_PICO * Math.sin(angle) * pxPerVolt);
 
                 if (x === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
             }
             ctx.stroke();
 
-            // CH2 - Ciano (Resposta de Fase da Carga)
+            // Canal 2 - Onda Azul (Carga Defasada)
             ctx.beginPath();
             ctx.strokeStyle = '#00ffff';
             ctx.lineWidth = 2.5;
-            const phaseRad = (config.phaseShift * Math.PI) / 180; 
+            const phaseRad = (state.phaseShift * Math.PI) / 180;
 
             for (let x = 0; x < canvas.width; x++) {
                 const t = (x / canvas.width) * totalTimeVisibleSeconds;
-                const angle = 2 * Math.PI * config.frequency * (t + timeOffset) + phaseRad;
-                const voltageCH2 = V_PIKO * Math.sin(angle);
-                const y = centerY - (voltageCH2 * pxPerVoltCH2);
+                const angle = 2 * Math.PI * state.frequency * (t + timeOffset) + phaseRad;
+                const y = centerY - (V_PICO * Math.sin(angle) * pxPerVolt);
 
                 if (x === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
@@ -506,24 +542,38 @@
             ctx.stroke();
         }
 
-        function renderLoop() {
-            ctx.fillStyle = '#050f08';
+        // Loop contínuo de atualização de frames (Animação)
+        function render() {
+            ctx.fillStyle = '#040d06';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             drawGrid();
             drawSignals();
 
-            timeOffset += 0.0001; // Ajuste suave de velocidade da onda senoidal
-
-            requestAnimationFrame(renderLoop);
+            timeOffset += 0.00012; // Modifica sutilmente a fase no tempo para simular fluxo vivo
+            requestAnimationFrame(render);
         }
 
-        [circuitSelect, timeBaseRange, ch1VoltsRange, ch2VoltsRange, freqRange].forEach(control => {
-            control.addEventListener('input', updateParameters);
+        // Ouvintes de Evento para Interação Dinâmica
+        [circuitSelect, freqRange, paramRange, timeBaseRange].forEach(item => {
+            item.addEventListener('input', updateSimulation);
         });
 
-        updateParameters();
-        renderLoop();
+        // Configuração de Limites Dinâmicos ao alterar o componente
+        circuitSelect.addEventListener('change', () => {
+            if (circuitSelect.value === 'R') {
+                paramRange.min = 10; paramRange.max = 200; paramRange.value = 100;
+            } else if (circuitSelect.value === 'L') {
+                paramRange.min = 50; paramRange.max = 500; paramRange.value = 100; // mH
+            } else if (circuitSelect.value === 'C') {
+                paramRange.min = 5; paramRange.max = 50; paramRange.value = 22; // uF
+            }
+            updateSimulation();
+        });
+
+        // Execução Inicial do Sistema
+        updateSimulation();
+        render();
     </script>
 </body>
 </html>
