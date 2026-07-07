@@ -70,13 +70,14 @@
             }
         }
 
-        /* Tela do Osciloscópio */
+        /* TELA DO OSCILOSCÓPIO - ATUALIZADA COM BORDA AZUL BRILHANTE */
         .screen-wrapper {
             position: relative;
             background-color: var(--screen-color);
-            border: 4px solid #3d4349;
+            border: 4px solid #00ffff; 
             border-radius: 4px;
             overflow: hidden;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
         }
 
         canvas {
@@ -341,18 +342,18 @@
         const canvas = document.getElementById('scopeCanvas');
         const ctx = canvas.getContext('2d');
 
-        // Configuração de resolução estática do Canvas para manter proporção estável
+        // Resolução estável interna
         canvas.width = 700;
         canvas.height = 400;
 
-        // Elementos da Interface
+        // Mapeamento dos Controladores
         const circuitSelect = document.getElementById('circuitSelect');
         const timeBaseRange = document.getElementById('timeBaseRange');
         const ch1VoltsRange = document.getElementById('ch1VoltsRange');
         const ch2VoltsRange = document.getElementById('ch2VoltsRange');
         const freqRange = document.getElementById('freqRange');
 
-        // Textos Dinâmicos
+        // Mapeamento das Strings Dinâmicas
         const tbVal = document.getElementById('tb-val');
         const v1Val = document.getElementById('v1-val');
         const v2Val = document.getElementById('v2-val');
@@ -362,35 +363,32 @@
         const scrTb = document.getElementById('scr-tb');
         const scrFreq = document.getElementById('scr-freq');
 
-        // Cards de Medição
+        // Painel de Exibições de Valores Físicos
         const mV1Pico = document.getElementById('m-v1-pico');
         const mV2Pico = document.getElementById('m-v2-pico');
         const mPhase = document.getElementById('m-phase');
         const mPeriod = document.getElementById('m-period');
         const didacticBox = document.getElementById('didacticBox');
 
-        // Constantes Físicas Simuladas
-        const V_RMS = 5.0; // Tensão eficaz fixa da fonte
-        const V_PIKO = V_RMS * Math.sqrt(2); // Vp aprox 7.07V
+        // Valores de Base da Simulação Elétrica
+        const V_RMS = 5.0; 
+        const V_PIKO = V_RMS * Math.sqrt(2); // ~7.07V
 
-        // Estado do Osciloscópio (Variáveis de Controle)
         let config = {
             circuit: 'R',
-            timeBase: 2.0,   // ms por Divisão
-            ch1Volts: 2.0,   // Volts por Divisão
-            ch2Volts: 2.0,   // Volts por Divisão
-            frequency: 60,   // Hz
-            phaseShift: 0    // Graus de defasagem de CH2 em relação a CH1
+            timeBase: 2.0,   
+            ch1Volts: 2.0,   
+            ch2Volts: 2.0,   
+            frequency: 60,   
+            phaseShift: 0    
         };
 
-        // Textos explicativos para cada modo
         const didacticTexts = {
             'R': '<strong>Análise Didática (Circuito R):</strong> A corrente e a tensão estão em perfeito sincronismo. Note que os picos positivos e negativos cruzam o eixo zero exatamente no mesmo instante. O ângulo de defasagem é de 0°.',
             'L': '<strong>Análise Didática (Circuito L):</strong> O indutor opõe-se à variação de corrente através da força contraeletromotriz. Como resultado, a <strong>tensão fica adiantada em 90°</strong> em relação à corrente (onda azul deslocada para a esquerda).',
             'C': '<strong>Análise Didática (Circuito C):</strong> O capacitor precisa armazenar cargas antes que a tensão em seus terminais se eleve. Portanto, a <strong>tensão fica atrasada em 90°</strong> em relação à corrente do circuito (onda azul deslocada para a direita).'
         };
 
-        // Atualiza os labels e estados com base nos controles
         function updateParameters() {
             config.circuit = circuitSelect.value;
             config.timeBase = parseFloat(timeBaseRange.value);
@@ -398,12 +396,12 @@
             config.ch2Volts = parseFloat(ch2VoltsRange.value);
             config.frequency = parseInt(freqRange.value);
 
-            // Ajusta a fase baseado no componente selecionado
+            // Regras de Sincronismo Elétrico (Defasagem)
             if (config.circuit === 'R') config.phaseShift = 0;
-            if (config.circuit === 'L') config.phaseShift = -90; // Adiantado na prática física
-            if (config.circuit === 'C') config.phaseShift = 90;  // Atrasado na prática física
+            if (config.circuit === 'L') config.phaseShift = -90; 
+            if (config.circuit === 'C') config.phaseShift = 90;  
 
-            // Atualiza textos na interface
+            // Atualização de Valores na Interface Gráfica
             tbVal.innerText = `${config.timeBase.toFixed(1)} ms`;
             v1Val.innerText = `${config.ch1Volts.toFixed(1)} V`;
             v2Val.innerText = `${config.ch2Volts.toFixed(1)} V`;
@@ -414,11 +412,10 @@
             scrTb.innerText = config.timeBase.toFixed(1);
             scrFreq.innerText = config.frequency;
 
-            // Painel de medições automáticas
             const periodoMs = (1000 / config.frequency);
             mPeriod.innerText = `${periodoMs.toFixed(2)} ms`;
             mV1Pico.innerText = `${V_PIKO.toFixed(2)} V`;
-            mV2Pico.innerText = `${V_PIKO.toFixed(2)} V`; // Amplitudes normalizadas para fins didáticos
+            mV2Pico.innerText = `${V_PIKO.toFixed(2)} V`; 
             
             if (config.circuit === 'R') mPhase.innerText = "0.0° (Em Fase)";
             if (config.circuit === 'L') mPhase.innerText = "+90.0° (Adiantado)";
@@ -427,7 +424,7 @@
             didacticBox.innerHTML = didacticTexts[config.circuit];
         }
 
-        // Desenha a grade (Grid) do osciloscópio padrão 10x8 divisões
+        // Renderização da Retícula (Grid 10x8)
         function drawGrid() {
             ctx.strokeStyle = '#0f3019';
             ctx.lineWidth = 1;
@@ -437,11 +434,10 @@
             const dx = canvas.width / numDivsX;
             const dy = canvas.height / numDivsY;
 
-            // Linhas Verticais
             for (let i = 1; i < numDivsX; i++) {
                 ctx.beginPath();
                 if (i === numDivsX / 2) {
-                    ctx.strokeStyle = '#1b5e20'; // Eixo central mais escuro
+                    ctx.strokeStyle = '#1b5e20'; 
                     ctx.lineWidth = 2;
                 } else {
                     ctx.strokeStyle = '#0f3019';
@@ -452,7 +448,6 @@
                 ctx.stroke();
             }
 
-            // Linhas Horizontais
             for (let j = 1; j < numDivsY; j++) {
                 ctx.beginPath();
                 if (j === numDivsY / 2) {
@@ -468,30 +463,22 @@
             }
         }
 
-        // Desenha as ondas na tela
-        let timeOffset = 0; // Cria o efeito de animação contínua da onda
+        let timeOffset = 0; 
         function drawSignals() {
             const centerY = canvas.height / 2;
-            
-            // Total de tempo visível na tela baseado no Time/Div (10 Divisões totais)
             const totalTimeVisibleMs = config.timeBase * 10; 
             const totalTimeVisibleSeconds = totalTimeVisibleMs / 1000;
 
-            // Escalas de conversão: Volts para Pixels
-            // Altura de uma divisão em pixels = canvas.height / 8
             const pixelsPerDivY = canvas.height / 8;
             const pxPerVoltCH1 = pixelsPerDivY / config.ch1Volts;
             const pxPerVoltCH2 = pixelsPerDivY / config.ch2Volts;
 
-            // Desenhar CH1 (Amarelo)
+            // CH1 - Amarelo (Fonte de Tensão)
             ctx.beginPath();
             ctx.strokeStyle = '#ffff00';
             ctx.lineWidth = 2.5;
             for (let x = 0; x < canvas.width; x++) {
-                // Mapeia o pixel X horizontal para o tempo correspondente em segundos
                 const t = (x / canvas.width) * totalTimeVisibleSeconds;
-                
-                // Equação da onda senoidal da fonte: V(t) = Vp * sin(2 * pi * f * t)
                 const angle = 2 * Math.PI * config.frequency * (t + timeOffset);
                 const voltageCH1 = V_PIKO * Math.sin(angle);
                 const y = centerY - (voltageCH1 * pxPerVoltCH1);
@@ -501,16 +488,14 @@
             }
             ctx.stroke();
 
-            // Desenhar CH2 (Ciano)
+            // CH2 - Ciano (Resposta de Fase da Carga)
             ctx.beginPath();
             ctx.strokeStyle = '#00ffff';
             ctx.lineWidth = 2.5;
-            const phaseRad = (config.phaseShift * Math.PI) / 180; // Transforma graus em radianos
+            const phaseRad = (config.phaseShift * Math.PI) / 180; 
 
             for (let x = 0; x < canvas.width; x++) {
                 const t = (x / canvas.width) * totalTimeVisibleSeconds;
-                
-                // Aplica o deslocamento de fase na equação
                 const angle = 2 * Math.PI * config.frequency * (t + timeOffset) + phaseRad;
                 const voltageCH2 = V_PIKO * Math.sin(angle);
                 const y = centerY - (voltageCH2 * pxPerVoltCH2);
@@ -521,27 +506,22 @@
             ctx.stroke();
         }
 
-        // Loop de Renderização Principal
         function renderLoop() {
-            // Limpa a tela
             ctx.fillStyle = '#050f08';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             drawGrid();
             drawSignals();
 
-            // Incremento suave do tempo para animação da onda correndo
-            timeOffset += 0.0001; 
+            timeOffset += 0.0001; // Ajuste suave de velocidade da onda senoidal
 
             requestAnimationFrame(renderLoop);
         }
 
-        // Listeners dos Controles
         [circuitSelect, timeBaseRange, ch1VoltsRange, ch2VoltsRange, freqRange].forEach(control => {
             control.addEventListener('input', updateParameters);
         });
 
-        // Inicialização do sistema
         updateParameters();
         renderLoop();
     </script>
